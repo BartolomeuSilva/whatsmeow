@@ -285,6 +285,13 @@ func buildBaseReceipt(id string, node *waBinary.Node) waBinary.Attrs {
 func (cli *Client) sendMessageReceipt(ctx context.Context, info *types.MessageInfo, node *waBinary.Node) {
 	attrs := buildBaseReceipt(info.ID, node)
 	if info.IsFromMe {
+		if info.Category == "peer" {
+			// Peer messages arrive with category="peer" (not type="peer_msg") and are
+			// already acknowledged with a peer_msg receipt to our own phone number by
+			// handleProtocolMessage. Sending another receipt here would duplicate it
+			// with the wrong type (sender) and the wrong destination.
+			return
+		}
 		attrs["type"] = string(types.ReceiptTypeSender)
 		if info.Type == "peer_msg" {
 			attrs["type"] = string(types.ReceiptTypePeerMsg)
